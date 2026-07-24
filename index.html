@@ -220,7 +220,7 @@
   </div>
 
   <button class="cta" id="saveBtn" onclick="saveContact()">전화번호 저장하기</button>
-  <div class="footer-note">터치 한 번으로 연락처에 바로 저장됩니다</div>
+  <div class="footer-note" id="footerNote">터치 한 번으로 연락처에 바로 저장됩니다</div>
 
 </div>
 
@@ -238,22 +238,34 @@ TEL;TYPE=WORK,VOICE:033-432-0860
 TEL;TYPE=WORK,FAX:033-435-8480
 EMAIL;TYPE=HOME:hemosu21@naver.com
 ADR;TYPE=WORK:;;갈마로 12;홍천읍 홍천군;강원도;;대한민국
-URL:http://www.hcbds.kr
 NOTE:아파트 · 전원주택 · 토지 · 귀농귀촌
 END:VCARD`;
 
-  const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = '주공공인중개사_김사장.vcf';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   const btn = document.getElementById('saveBtn');
+  const note = document.getElementById('footerNote');
+
+  if (isIOS) {
+    // iOS Safari: download 속성 없이 바로 이동해야 연락처 미리보기가 자동으로 뜸
+    const dataUri = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcard);
+    window.location.href = dataUri;
+  } else {
+    // 안드로이드/기타: 파일이 다운로드되며, 사용자가 한 번 더 눌러야 연락처 앱으로 연결됨
+    const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '주공공인중개사_김원석.vcf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+    if (note) {
+      note.textContent = '다운로드 완료! 화면 하단 알림 또는 "다운로드" 폴더에서 방금 받은 파일을 눌러야 연락처 저장이 완료됩니다.';
+    }
+  }
+
   const original = btn.textContent;
   btn.textContent = '저장 완료 ✓';
   btn.classList.add('done');
